@@ -1,8 +1,32 @@
 # strader-fno
 
-Scan the 200 most liquid NSE cash stocks with active equity futures every five
-minutes and send Telegram alerts above the upper outer level or below the lower
-outer level. Upstox supplies instruments, daily candles and quotes.
+Scan the 200 most liquid NSE cash stocks with active equity futures, plus NIFTY
+and BANKNIFTY, every five minutes. Send Telegram alerts above the upper outer
+level or below the lower outer level. Upstox supplies instruments, daily candles
+and quotes.
+
+The indices use their own previous completed session's high/low and the same
+Midpoint Range coefficients. They are added after stock ranking, so a 200-stock
+configuration scans 202 instruments. Zero index volume does not exclude them.
+Cached stock snapshots are upgraded without refetching stock history. A separate
+`state/index-levels-YYYY-MM-DD.xlsx` workbook contains index levels while existing
+stock comparison workbooks and edits are preserved. Use `--stocks-only` on
+`scan` or `prepare` to exclude the indices. Index EOD results use points and
+percentages; stock results remain per-share changes.
+
+## End-of-day call report
+
+Every generated breakout/breakdown is saved at its signal price and time, whether or not Telegram delivery succeeds immediately. At the published market close plus five minutes (normally **15:35 IST**), the existing SFNO bot sends the daily performance report. The automatic scanner wakes specifically for this report; the supplied-level watcher also supports it.
+
+For each call, the report shows the symbol, direction, call time/price, maximum favorable move after the call, highest observed rise, whether a favorable 1% move was reached, the full-day high and its percentage against the call price, closing price, closing gain/loss percentage, and gross P&L per share. BUY calls measure upward movement; SELL calls measure downward movement. A 1% peak may still finish as a closing loss. These are underlying reference-price results assuming a hold to close before costs; SFNO does not execute stock orders.
+
+One-minute Upstox OHLC history fills in moves between quote polls. Pre-call bars and after-hours prices are excluded from the 1% result. Partial first minutes, history gaps and unavailable closing candles are flagged rather than converted to false failures or fabricated P&L.
+
+Targets and moves are signed: **bullish +1.00%**, **bearish −1.00%**. Bearish rows display lows and negative price changes; a fall can produce a positive directional profit. Bullish rows display highs and positive target moves. Corrected resends archive the original report and retain per-part delivery progress.
+
+The scanner also samples called stocks just after the close. If a final candle is unavailable, only a broker quote timestamped within the last regular-session minute can supply a closing reference; the report labels that source and time. Broker day-high values are separate from the post-call 1% measurement.
+
+Calls and report deliveries survive restarts. Failed report parts retry; completed parts are skipped. JSON/CSV reports are saved in `state/reports/calls-YYYY-MM-DD.*`. Read a report with `PYTHONPATH=src python3 -m strader_fno call-report --session YYYY-MM-DD`. The standalone calculation module is vendored identically in SLO and SFNO, which keep separate bots and state.
 
 ## Strategy and selection
 
@@ -114,6 +138,13 @@ locally when it expires. Credentials are not stored in the plist. Pass
 --mode candle_close to install the alternative observation mode.
 
 Logs: state/scanner.log and state/scanner-error.log. Status: state/status.json.
+The automatic scanner sends Telegram holiday reminders at 08:00 IST on an NSE
+trading holiday and at 06:00 IST the day before. Each includes the holiday name
+and next scan time. An awake, connected Mac is required; waking late catches up
+on reminders still relevant that day. Successful deliveries are saved in
+state/holiday-reminders.json to prevent repeats after restarting. Failed sends
+retry after five minutes; an ambiguous Telegram timeout can cause a duplicate.
+Regular weekends and settlement-only holidays do not trigger holiday reminders.
 Snapshots: state/levels-YYYY-MM-DD.json, including selected symbols, instrument
 keys, prior-session OHLC, liquidity scores and six levels.
 

@@ -11,3 +11,6 @@ build/
 .DS_Store
 state/
 *.sqlite*
+.coverage
+.coverage.*
+htmlcov/

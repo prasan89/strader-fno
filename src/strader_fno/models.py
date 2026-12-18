@@ -30,7 +30,12 @@ class Candle:
     def __post_init__(self) -> None:
         for value in (self.open, self.high, self.low, self.close):
             price(value)
-        if not self.low <= min(self.open, self.close) <= max(self.open, self.close) <= self.high:
+        if (
+            not self.low
+            <= min(self.open, self.close)
+            <= max(self.open, self.close)
+            <= self.high
+        ):
             raise ValueError("Inconsistent candle OHLC")
         if not isinstance(self.volume, int) or self.volume < 0:
             raise ValueError("Candle volume must be a nonnegative integer")
@@ -41,9 +46,15 @@ class Quote:
     instrument: str
     last_price: Decimal
     timestamp: datetime
+    day_high: Decimal | None = None
+    day_low: Decimal | None = None
 
     def __post_init__(self) -> None:
         price(self.last_price)
+        if self.day_high is not None:
+            price(self.day_high)
+        if self.day_low is not None:
+            price(self.day_low)
         if not self.instrument or self.timestamp.tzinfo is None:
             raise ValueError("Quote needs an instrument and an aware timestamp")
 
@@ -58,6 +69,12 @@ class Zones:
     upper_reference: Decimal
 
     def as_plot_values(self) -> list[Decimal]:
-        return [self.upper_outer, self.lower_outer, self.upper_inner,
-                self.lower_inner, self.lower_reference, self.upper_reference,
-                self.lower_inner]
+        return [
+            self.upper_outer,
+            self.lower_outer,
+            self.upper_inner,
+            self.lower_inner,
+            self.lower_reference,
+            self.upper_reference,
+            self.lower_inner,
+        ]

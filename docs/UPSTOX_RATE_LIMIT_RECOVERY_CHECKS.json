@@ -1,0 +1,21 @@
+{
+  "checked_at": "2026-12-08T13:07:32.493581+05:30",
+  "sfno_tests_passed": 129,
+  "slo_tests_passed": 113,
+  "strategy_rules_changed": false,
+  "momentum_enabled": false,
+  "slo-options": {
+    "status": "running",
+    "pid": 24280,
+    "heartbeat": "2026-12-08T13:07:23.438993+05:30",
+    "last_scan_completed_at": "2026-12-08T13:07:23.438982+05:30",
+    "open_positions": 1
+  },
+  "strader-fno": {
+    "status": "scanned",
+    "last_scan": "2026-12-08T13:05:33.958025+05:30",
+    "quotes_received": 202,
+    "fresh_quotes": 202,
+    "selected": 202
+  }
+}

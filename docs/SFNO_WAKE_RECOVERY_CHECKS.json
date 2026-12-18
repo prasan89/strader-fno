@@ -1,0 +1,13 @@
+{
+  "checked_at": "2026-12-08T21:05:15.491772+05:30",
+  "calls": 81,
+  "report_parts": 9,
+  "telegram_parts_acknowledged": 9,
+  "sfno_tests_passed": 92,
+  "status": {
+    "status": "waiting_for_market",
+    "next_scan": "2026-12-09T09:20:05+05:30",
+    "updated_at": "2026-12-08T21:04:51.764741+05:30",
+    "selected_count": 202
+  }
+}
